@@ -1,6 +1,6 @@
 # Single Node k3s Cluster with kube-prometheus-stack
 
-This repository provides a **Vagrantfile** to spin up a single **Ubuntu 24.04 VM**, provision a user with SSH key authentication, and guide you through installing a **k3s cluster** with monitoring via **kube-prometheus-stack** (Prometheus + Grafana + Alertmanager).
+This repository provides a **Vagrantfile** to spin up a single **Ubuntu 26.04 VM**, provision a user with SSH key authentication, and guide you through installing a **k3s cluster** with monitoring via **kube-prometheus-stack** (Prometheus + Grafana + Alertmanager).
 
 ---
 
@@ -32,7 +32,7 @@ vagrant up
 ```
 
 This will:
-* Launch an Ubuntu 24.04 VM
+* Launch an Ubuntu 26.04 VM
 * Create a user (kube)
 * Add your SSH key
 * Grant password-less sudo access
@@ -64,7 +64,7 @@ It should give an output similar to this
 ```bash
 kube@k3s-single:~$ kubectl get nodes
 NAME         STATUS   ROLES                  AGE   VERSION
-k3s-single   Ready    control-plane,master   35s   v1.33.4+k3s1
+k3s-single   Ready    control-plane,master   35s   v1.36.3+k3s1
 kube@k3s-single:~$ 
 ```
 
@@ -82,12 +82,12 @@ kube@k3s-single:~$ curl https://raw.githubusercontent.com/helm/helm/main/scripts
   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
                                  Dload  Upload   Total   Spent    Left  Speed
 100 11913  100 11913    0     0  76590      0 --:--:-- --:--:-- --:--:-- 76858
-Downloading https://get.helm.sh/helm-v3.18.6-linux-amd64.tar.gz
+Downloading https://get.helm.sh/helm-v4.2.3-linux-amd64.tar.gz
 Verifying checksum... Done.
 Preparing to install helm into /usr/local/bin
 helm installed into /usr/local/bin/helm
 kube@k3s-single:~$ helm version
-version.BuildInfo{Version:"v3.18.6", GitCommit:"b76a950f6835474e0906b96c9ec68a2eff3a6430", GitTreeState:"clean", GoVersion:"go1.24.6"}
+version.BuildInfo{Version:"v4.2.3", GitCommit:"43e8b7f", GitTreeState:"clean", GoVersion:"go1.24.6"}
 kube@k3s-single:~$ 
 ```
 
@@ -135,7 +135,7 @@ kube@k3s-single:~$
 ## Step 5: Access Grafana
 
 Get the Grafana Admin password
-Hint: It's most probably "prom-operator"
+Note: Since kube-prometheus-stack v79, the admin password is randomly generated at install time (no longer the default "prom-operator").
 
 ```bash
 kubectl get secret --namespace monitoring kps-grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
@@ -148,7 +148,7 @@ kubectl port-forward --address 0.0.0.0 -n monitoring svc/kps-grafana 3000:80
 
 Then open http://192.168.122.42:3000
 * Username: admin
-* Password: From the secret above ("prom-operator")
+* Password: From the secret above
 
 ```bash
 ```
@@ -177,7 +177,7 @@ Now we are back to the state we were in before we installed the kube-prometheus-
 ```bash
 kube@k3s-single:~$ kubectl get nodes -owide
 NAME         STATUS   ROLES                  AGE   VERSION        INTERNAL-IP      EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION     CONTAINER-RUNTIME
-k3s-single   Ready    control-plane,master   12m   v1.33.4+k3s1   192.168.121.23   <none>        Ubuntu 24.04.3 LTS   6.8.0-71-generic   containerd://2.0.5-k3s2
+k3s-single   Ready    control-plane,master   12m   v1.36.3+k3s1   192.168.121.23   <none>        Ubuntu 26.04 LTS   6.8.0-71-generic   containerd://2.0.5-k3s2
 kube@k3s-single:~$
 
 kube@k3s-single:~$ kubectl get pods -owide --all-namespaces

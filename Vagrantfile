@@ -14,8 +14,8 @@ HOSTNAME = "k3s-single"
 IPADDR = "192.168.122.42"
 
 # Base box for VM
-VAGRANT_BOX = "cloud-image/ubuntu-24.04"
-VAGRANT_BOX_VERSION = "20250805.0.0"
+VAGRANT_BOX = "cloud-image/ubuntu-26.04"
+VAGRANT_BOX_VERSION = "20260731.0.0"
 
 # Verify that the specified SSH public key file exists before proceeding.
 if !File.exist?(PUBLIC_KEY_PATH)
