@@ -85,6 +85,7 @@ On the VM, install k3s (single node):
 
 ```bash
 curl -sfL https://get.k3s.io | sh -
+mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
 sudo chown kube: ~/.kube/config
 export KUBECONFIG=~/.kube/config
@@ -97,19 +98,19 @@ kubectl get nodes
 ```
 
 ```bash
-kube@k3s-single:~$ kubectl get nodes
-NAME         STATUS   ROLES                  AGE   VERSION
-k3s-single   Ready    control-plane,master   35s   v1.36+k3s1
+kube@k3s-single:~$ kubectl get no
+NAME         STATUS   ROLES           AGE   VERSION
+k3s-single   Ready    control-plane   74m   v1.36.3+k3s1
 ```
 
 ## Install Helm
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4 | bash
 helm version
 ```
 
-The installer fetches the latest Helm release (currently v4.x).
+The installer fetches the latest Helm 4 release.
 
 ## Deploy kube-prometheus-stack
 
@@ -140,13 +141,20 @@ kubectl get pods -n monitoring
 
 ## Access Grafana
 
-The Grafana admin password is randomly generated at install time. Retrieve it from the secret:
+The Grafana admin password is randomly generated at install time. Retrieve it from the secret (as printed by the chart's install notes):
 
 ```bash
-kubectl get secret --namespace monitoring kps-grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+kubectl --namespace monitoring get secrets kps-grafana -o jsonpath="{.data.admin-password}" | base64 -d ; echo
 ```
 
-Port-forward the Grafana service:
+Port-forward Grafana (from the VM):
+
+```bash
+export POD_NAME=$(kubectl --namespace monitoring get pod -l "app.kubernetes.io/name=grafana,app.kubernetes.io/instance=kps" -oname)
+kubectl --namespace monitoring port-forward $POD_NAME 3000
+```
+
+To reach Grafana from your host machine instead, bind to all interfaces:
 
 ```bash
 kubectl port-forward --address 0.0.0.0 -n monitoring svc/kps-grafana 3000:80
@@ -156,6 +164,8 @@ Then open http://192.168.122.42:3000
 
 - Username: `admin`
 - Password: the value from the secret above
+
+> Wait for the Grafana pod to be fully Ready (e.g. `3/3`) before port-forwarding — connecting while it is still starting up fails with `error: unable to forward port because pod is not running` / `connection refused`.
 
 ## Teardown
 
